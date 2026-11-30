@@ -34,45 +34,66 @@
       overflow: hidden;
     }
 
-    /* 頂部工具列 */
-    .hud-top {
+    /* 右側單一直行工具列 */
+    .hud-side {
       position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 8px 10px;
-      max-width: calc(100vw - 20px);
-      background: rgba(20, 23, 30, 0.86);
+      gap: 7px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      scrollbar-width: none;
+      background: rgba(20, 23, 30, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(12px);
-      padding: 8px 14px;
-      border-radius: 22px;
-      font-size: 12px;
+      padding: 10px 8px;
+      border-radius: 26px;
+      font-size: 11.5px;
       color: #d1d5db;
       z-index: 100;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .hud-side::-webkit-scrollbar {
+      display: none;
     }
 
     .hud-divider {
-      width: 1px;
-      height: 18px;
-      background: rgba(255, 255, 255, 0.15);
+      width: 24px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
     }
 
     .hud-btn {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      width: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: #f3f4f6;
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      font-size: 11px;
+      line-height: 1.2;
       cursor: pointer;
       transition: all 0.15s;
       touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .hud-btn.primary {
+      background: rgba(255, 105, 0, 0.9);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-weight: 700;
     }
 
     .hud-btn:active:not(:disabled),
@@ -80,6 +101,11 @@
       background: rgba(255, 105, 0, 0.28);
       border-color: #ff6900;
       color: #fff;
+    }
+
+    .hud-btn.primary:active,
+    .hud-btn.primary:hover {
+      background: #ff7b1a;
     }
 
     .hud-btn.active {
@@ -90,15 +116,18 @@
     }
 
     .hud-btn:disabled {
-      opacity: 0.35;
+      opacity: 0.32;
       cursor: not-allowed;
     }
 
-    /* 顏色選擇按鈕 (30px) */
+    /* 直行排列的顏色圓點 (30px) */
     .color-dots {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      padding: 2px 0;
+      flex-shrink: 0;
     }
 
     .dot {
@@ -114,27 +143,49 @@
     .dot.active {
       border-color: #ff6900;
       box-shadow: 0 0 0 3px rgba(255, 105, 0, 0.42);
-      transform: scale(1.05);
+      transform: scale(1.06);
+    }
+
+    /* 狀態提示膠囊 */
+    .toast-msg {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 18, 24, 0.92);
+      color: #f9fafb;
+      border: 1px solid rgba(255, 105, 0, 0.55);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
     }
 
     /* 底部操作提示 */
     .hud-bottom {
       position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      max-width: calc(100vw - 20px);
-      background: rgba(16, 18, 24, 0.78);
+      bottom: 10px;
+      left: 12px;
+      right: 84px;
+      background: rgba(16, 18, 24, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(8px);
-      padding: 6px 14px;
-      border-radius: 16px;
+      padding: 5px 12px;
+      border-radius: 14px;
       font-size: 11px;
       color: #9ca3af;
-      z-index: 100;
+      z-index: 90;
       pointer-events: none;
       text-align: center;
-      line-height: 1.4;
+      line-height: 1.35;
     }
 
     .hud-bottom b {
@@ -388,42 +439,48 @@
       color: rgba(0, 0, 0, 0.72);
     }
 
-    @media (max-width: 600px) {
-      .hud-divider {
-        display: none;
-      }
-      .hud-top {
-        padding: 7px 10px;
+    @media (max-width: 480px) {
+      .hud-side {
+        right: 8px;
+        padding: 8px 6px;
         gap: 6px;
       }
       .hud-btn {
-        padding: 5px 9px;
-        font-size: 11px;
+        width: 52px;
+        font-size: 10.5px;
+        padding: 5px 3px;
       }
       .dot {
-        width: 26px;
-        height: 26px;
+        width: 28px;
+        height: 28px;
+      }
+      .hud-bottom {
+        right: 72px;
+        left: 8px;
+        font-size: 10px;
       }
     }
   </style>
 </head>
 <body>
   <div class="stage" id="stage">
-    <!-- 頂部工具列 -->
-    <div class="hud-top">
-      <button class="hud-btn" onclick="document.getElementById('fileInput').click()">📁 選圖</button>
-      <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+    <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+
+    <!-- 右側直行工具列 -->
+    <div class="hud-side">
+      <button class="hud-btn primary" onclick="handlePasteButton()">📋<br>貼上</button>
+      <label for="fileInput" class="hud-btn">📁<br>選圖</label>
 
       <div class="hud-divider"></div>
 
-      <button class="hud-btn" id="flipHBtn" onclick="flipHorizontal()">↔ 左右</button>
-      <button class="hud-btn" id="flipVBtn" onclick="flipVertical()">↕ 上下</button>
+      <button class="hud-btn" id="flipHBtn" onclick="flipHorizontal()">↔<br>左右</button>
+      <button class="hud-btn" id="flipVBtn" onclick="flipVertical()">↕<br>上下</button>
       <button class="hud-btn" onclick="resetImage()">重設圖</button>
 
       <div class="hud-divider"></div>
 
-      <button class="hud-btn" id="undoBtn" onclick="undo()" disabled>↶ 復原</button>
-      <button class="hud-btn" id="redoBtn" onclick="redo()" disabled>↷ 重做</button>
+      <button class="hud-btn" id="undoBtn" onclick="undo()" disabled>↶<br>復原</button>
+      <button class="hud-btn" id="redoBtn" onclick="redo()" disabled>↷<br>重做</button>
 
       <div class="hud-divider"></div>
 
@@ -439,6 +496,8 @@
       <button class="hud-btn" onclick="resetView()">重設機</button>
     </div>
 
+    <div class="toast-msg" id="toastMsg"></div>
+
     <!-- 中央手機本體 -->
     <div class="phone-wrapper" id="phoneWrapper">
       <div class="phone-body" id="phoneBody">
@@ -450,7 +509,7 @@
             <img id="wallpaperImg" class="wallpaper-img" style="display: none;" alt="背屏壁紙" />
 
             <div class="empty-placeholder" id="emptyPlaceholder">
-              <span>點「<b>選圖</b>」或按 <b>Ctrl+V</b><br>貼上壁紙</span>
+              <span>點右邊「<b>貼上</b>」或「<b>選圖</b>」<br>放入壁紙</span>
             </div>
 
             <div class="lens-stack">
@@ -477,7 +536,7 @@
 
     <!-- 底部操作說明 -->
     <div class="hud-bottom">
-      <b>手機觸控</b>：單指拖曳移動 ｜ 雙指捏合縮放及轉動（背屏調壁紙，機身／背景調手機）
+      <b>單指拖曳</b>移動 ｜ <b>雙指捏合</b>縮放及轉動（背屏調壁紙，機身／背景調手機）
     </div>
   </div>
 
@@ -492,9 +551,19 @@
     const redoBtn = document.getElementById("redoBtn");
     const flipHBtn = document.getElementById("flipHBtn");
     const flipVBtn = document.getElementById("flipVBtn");
+    const fileInput = document.getElementById("fileInput");
+    const toastMsg = document.getElementById("toastMsg");
 
     let imgNaturalW = 0;
     let imgNaturalH = 0;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 2000);
+    }
 
     let state = {
       imgSrc: null,
@@ -504,20 +573,24 @@
       imgRot: 0,
       flipX: 1,
       flipY: 1,
-      phoneX: 0,
+      phoneX: -28,
       phoneY: 0,
       phoneScale: 1,
       phoneRot: 0
     };
 
-    // 依螢幕大小自動算初始手機縮放，確保手機一開始完整顯示
     function getInitialPhoneScale() {
-      const wRatio = (window.innerWidth - 24) / 360;
-      const hRatio = (window.innerHeight - 135) / 740;
-      return Math.min(1, Math.max(0.38, Math.min(wRatio, hRatio)));
+      const wRatio = (window.innerWidth - 105) / 344;
+      const hRatio = (window.innerHeight - 75) / 730;
+      return Math.min(1, Math.max(0.35, Math.min(wRatio, hRatio)));
+    }
+
+    function getInitialPhoneX() {
+      return window.innerWidth < 600 ? -32 : 0;
     }
 
     state.phoneScale = getInitialPhoneScale();
+    state.phoneX = getInitialPhoneX();
 
     const historyStack = [JSON.parse(JSON.stringify(state))];
     let historyIndex = 0;
@@ -605,8 +678,8 @@
       flipVBtn.classList.toggle("active", state.flipY === -1);
     }
 
-    function loadImageFile(file) {
-      if (!file || !file.type.startsWith("image/")) return;
+    function loadImageBlobOrFile(blob) {
+      if (!blob || !blob.type || !blob.type.startsWith("image/")) return false;
       const reader = new FileReader();
       reader.onload = (e) => {
         const dataUrl = e.target.result;
@@ -629,23 +702,49 @@
           emptyPlaceholder.style.display = "none";
           render();
           pushHistory();
+          showToast("已載入壁紙");
         };
         tempImg.src = dataUrl;
       };
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(blob);
+      return true;
     }
 
-    document.getElementById("fileInput").addEventListener("change", (e) => {
-      if (e.target.files[0]) loadImageFile(e.target.files[0]);
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        loadImageBlobOrFile(e.target.files[0]);
+      }
       e.target.value = "";
     });
+
+    async function handlePasteButton() {
+      if (navigator.clipboard && typeof navigator.clipboard.read === "function") {
+        try {
+          const clipboardItems = await navigator.clipboard.read();
+          for (const item of clipboardItems) {
+            const imgType = item.types.find((t) => t.startsWith("image/"));
+            if (imgType) {
+              const blob = await item.getType(imgType);
+              loadImageBlobOrFile(blob);
+              return;
+            }
+          }
+          showToast("剪貼簿冇圖片，改為開相簿");
+        } catch (err) {
+          showToast("瀏覽器限制直讀剪貼簿，請揀相簿");
+        }
+      } else {
+        showToast("請揀相簿圖片");
+      }
+      fileInput.click();
+    }
 
     window.addEventListener("paste", (e) => {
       const items = e.clipboardData?.items;
       if (!items) return;
       for (let item of items) {
         if (item.type.startsWith("image/")) {
-          loadImageFile(item.getAsFile());
+          loadImageBlobOrFile(item.getAsFile());
           break;
         }
       }
@@ -654,13 +753,12 @@
     window.addEventListener("dragover", (e) => e.preventDefault());
     window.addEventListener("drop", (e) => {
       e.preventDefault();
-      if (e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
+      if (e.dataTransfer.files[0]) loadImageBlobOrFile(e.dataTransfer.files[0]);
     });
 
     window.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // 統一處理滑鼠與多點觸控手勢
-    let gestureTarget = null; // 'img' | 'phone' | null
+    let gestureTarget = null;
     let activePointers = new Map();
     let prevCenter = null;
     let prevDist = null;
@@ -712,7 +810,7 @@
     }
 
     stage.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".hud-top")) return;
+      if (e.target.closest(".hud-side")) return;
 
       const insideScreen = !!e.target.closest("#rearScreen");
       if (activePointers.size === 0) {
@@ -726,7 +824,6 @@
       prevDist = m.dist;
       prevAngle = m.angle;
 
-      // 滑鼠右鍵或 Shift+左鍵拖曳旋轉
       if (e.pointerType === "mouse" && (e.button === 2 || e.shiftKey)) {
         gestureTarget = (insideScreen && state.imgSrc) ? "img-rot" : "phone-rot";
         const box = (insideScreen && state.imgSrc)
@@ -798,7 +895,6 @@
     stage.addEventListener("pointerup", endPointer);
     stage.addEventListener("pointercancel", endPointer);
 
-    // 電腦滾輪縮放
     let wheelTimer = null;
     stage.addEventListener("wheel", (e) => {
       e.preventDefault();
@@ -811,7 +907,6 @@
       wheelTimer = setTimeout(() => pushHistory(), 250);
     }, { passive: false });
 
-    // 快捷鍵 Ctrl+Z / Ctrl+Y
     window.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey) {
         const key = e.key.toLowerCase();
@@ -826,7 +921,7 @@
     });
 
     function resetView() {
-      state.phoneX = 0;
+      state.phoneX = getInitialPhoneX();
       state.phoneY = 0;
       state.phoneScale = getInitialPhoneScale();
       state.phoneRot = 0;
