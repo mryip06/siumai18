@@ -2,52 +2,59 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>小米 18 妙享背屏壁紙模擬器</title>
   <style>
     * {
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
+      touch-action: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
       background: radial-gradient(circle at center, #232834 0%, #0b0d11 100%);
       color: #f3f4f6;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: grab;
+      position: relative;
+      overflow: hidden;
     }
 
-    body:active {
-      cursor: grabbing;
-    }
-
-    /* 頂部極簡懸浮工具列 */
+    /* 頂部工具列 */
     .hud-top {
       position: fixed;
-      top: 16px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
-      background: rgba(20, 23, 30, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      justify-content: center;
+      gap: 8px 10px;
+      max-width: calc(100vw - 20px);
+      background: rgba(20, 23, 30, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(12px);
-      padding: 8px 18px;
-      border-radius: 999px;
+      padding: 8px 14px;
+      border-radius: 22px;
       font-size: 12px;
       color: #d1d5db;
       z-index: 100;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
 
     .hud-divider {
@@ -57,26 +64,28 @@
     }
 
     .hud-btn {
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #f3f4f6;
-      padding: 5px 11px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
       cursor: pointer;
       transition: all 0.15s;
+      touch-action: manipulation;
     }
 
+    .hud-btn:active:not(:disabled),
     .hud-btn:hover:not(:disabled) {
-      background: rgba(255, 105, 0, 0.25);
+      background: rgba(255, 105, 0, 0.28);
       border-color: #ff6900;
       color: #fff;
     }
 
     .hud-btn.active {
-      background: rgba(255, 105, 0, 0.28);
+      background: rgba(255, 105, 0, 0.32);
       border-color: #ff6900;
-      color: #ff9d5c;
+      color: #ffa366;
       font-weight: 600;
     }
 
@@ -85,7 +94,7 @@
       cursor: not-allowed;
     }
 
-    /* 顏色選擇按鈕放大 100% (15px -> 30px) */
+    /* 顏色選擇按鈕 (30px) */
     .color-dots {
       display: flex;
       align-items: center;
@@ -99,10 +108,7 @@
       cursor: pointer;
       border: 2px solid rgba(255, 255, 255, 0.35);
       transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
-    }
-
-    .dot:hover {
-      transform: scale(1.1);
+      touch-action: manipulation;
     }
 
     .dot.active {
@@ -111,22 +117,24 @@
       transform: scale(1.05);
     }
 
-    /* 底部極簡快捷鍵提示 */
+    /* 底部操作提示 */
     .hud-bottom {
       position: fixed;
-      bottom: 16px;
+      bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(16, 18, 24, 0.72);
+      max-width: calc(100vw - 20px);
+      background: rgba(16, 18, 24, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(8px);
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 11.5px;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 11px;
       color: #9ca3af;
       z-index: 100;
       pointer-events: none;
-      white-space: nowrap;
+      text-align: center;
+      line-height: 1.4;
     }
 
     .hud-bottom b {
@@ -158,7 +166,6 @@
       transition: background 0.3s ease, box-shadow 0.3s ease;
     }
 
-    /* 冷杉綠 */
     .phone-body.color-green {
       background: linear-gradient(155deg, #4b6352 0%, #314437 55%, #233328 100%);
       box-shadow:
@@ -167,7 +174,6 @@
         inset 0 0 14px rgba(255, 255, 255, 0.25);
     }
 
-    /* 淺丁香紫 */
     .phone-body.color-purple {
       background: linear-gradient(155deg, #b8a5c4 0%, #9681a3 55%, #7a6687 100%);
       box-shadow:
@@ -176,7 +182,6 @@
         inset 0 0 14px rgba(255, 255, 255, 0.45);
     }
 
-    /* 陶瓷白 */
     .phone-body.color-white {
       background: linear-gradient(155deg, #f5f6f8 0%, #dfe2e8 60%, #cfd3db 100%);
       box-shadow:
@@ -185,7 +190,6 @@
         inset 0 0 14px rgba(0, 0, 0, 0.08);
     }
 
-    /* 側邊按鍵 */
     .btn-volume {
       position: absolute;
       left: -4px;
@@ -225,10 +229,8 @@
       border-radius: 32px;
       position: relative;
       overflow: hidden;
-      cursor: move;
     }
 
-    /* 壁紙圖片 */
     .wallpaper-img {
       position: absolute;
       top: 50%;
@@ -240,7 +242,6 @@
       will-change: transform;
     }
 
-    /* 空白提示 */
     .empty-placeholder {
       position: absolute;
       top: 0;
@@ -263,7 +264,6 @@
       color: #ff6900;
     }
 
-    /* 嵌在螢幕左側的兩粒直排大鏡頭 */
     .lens-stack {
       position: absolute;
       left: 16px;
@@ -310,7 +310,6 @@
       background: radial-gradient(circle at 30% 30%, rgba(110, 168, 255, 0.55), rgba(15, 23, 42, 0.9) 70%);
     }
 
-    /* 玻璃高光反光層 */
     .screen-gloss {
       position: absolute;
       inset: 0;
@@ -324,7 +323,6 @@
       z-index: 12;
     }
 
-    /* 模組下方傳感器 + 閃光燈 + LEICA */
     .under-deco-row {
       margin-top: 14px;
       padding-left: 24px;
@@ -374,7 +372,6 @@
       opacity: 0.75;
     }
 
-    /* XIAOMI Logo */
     .xiaomi-logo {
       position: absolute;
       bottom: 72px;
@@ -390,85 +387,102 @@
     .phone-body.color-white .xiaomi-logo {
       color: rgba(0, 0, 0, 0.72);
     }
+
+    @media (max-width: 600px) {
+      .hud-divider {
+        display: none;
+      }
+      .hud-top {
+        padding: 7px 10px;
+        gap: 6px;
+      }
+      .hud-btn {
+        padding: 5px 9px;
+        font-size: 11px;
+      }
+      .dot {
+        width: 26px;
+        height: 26px;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="stage" id="stage">
+    <!-- 頂部工具列 -->
+    <div class="hud-top">
+      <button class="hud-btn" onclick="document.getElementById('fileInput').click()">📁 選圖</button>
+      <input type="file" id="fileInput" accept="image/*" style="display: none;" />
 
-  <!-- 頂部極簡懸浮工具列 -->
-  <div class="hud-top">
-    <button class="hud-btn" onclick="document.getElementById('fileInput').click()">📁 選圖 / Ctrl+V</button>
-    <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+      <div class="hud-divider"></div>
 
-    <div class="hud-divider"></div>
+      <button class="hud-btn" id="flipHBtn" onclick="flipHorizontal()">↔ 左右</button>
+      <button class="hud-btn" id="flipVBtn" onclick="flipVertical()">↕ 上下</button>
+      <button class="hud-btn" onclick="resetImage()">重設圖</button>
 
-    <button class="hud-btn" id="flipHBtn" onclick="flipHorizontal()" title="左右倒轉">↔ 左右倒轉</button>
-    <button class="hud-btn" id="flipVBtn" onclick="flipVertical()" title="上下倒轉">↕ 上下倒轉</button>
+      <div class="hud-divider"></div>
 
-    <div class="hud-divider"></div>
+      <button class="hud-btn" id="undoBtn" onclick="undo()" disabled>↶ 復原</button>
+      <button class="hud-btn" id="redoBtn" onclick="redo()" disabled>↷ 重做</button>
 
-    <button class="hud-btn" id="undoBtn" onclick="undo()" disabled title="Ctrl + Z">↶ 復原</button>
-    <button class="hud-btn" id="redoBtn" onclick="redo()" disabled title="Ctrl + Y">↷ 重做</button>
+      <div class="hud-divider"></div>
 
-    <div class="hud-divider"></div>
-
-    <div class="color-dots" title="切換機身配色（預設黑色）">
-      <div class="dot active" style="background: #232730;" onclick="setBodyColor('dark', this)" title="曜石黑"></div>
-      <div class="dot" style="background: #3d5243;" onclick="setBodyColor('green', this)" title="冷杉綠"></div>
-      <div class="dot" style="background: #a591b3;" onclick="setBodyColor('purple', this)" title="淺丁香紫"></div>
-      <div class="dot" style="background: #eceef2;" onclick="setBodyColor('white', this)" title="陶瓷白"></div>
-    </div>
-
-    <div class="hud-divider"></div>
-
-    <button class="hud-btn" onclick="resetView()">重設位置</button>
-  </div>
-
-  <!-- 中央手機本體 -->
-  <div class="phone-wrapper" id="phoneWrapper">
-    <div class="phone-body" id="phoneBody">
-      <div class="btn-volume"></div>
-      <div class="btn-power"></div>
-
-      <!-- 一體化滿版妙享背屏 -->
-      <div class="deco-screen-bezel">
-        <div class="rear-screen" id="rearScreen">
-          <img id="wallpaperImg" class="wallpaper-img" style="display: none;" alt="背屏壁紙" />
-
-          <div class="empty-placeholder" id="emptyPlaceholder">
-            <span>按 <b>Ctrl + V</b> 貼上圖片<br>或直接拖入圖片</span>
-          </div>
-
-          <!-- 左側兩粒直排大鏡頭 -->
-          <div class="lens-stack">
-            <div class="camera-ring"></div>
-            <div class="camera-ring"></div>
-          </div>
-
-          <div class="screen-gloss"></div>
-        </div>
+      <div class="color-dots">
+        <div class="dot active" style="background: #232730;" onclick="setBodyColor('dark', this)" title="曜石黑"></div>
+        <div class="dot" style="background: #3d5243;" onclick="setBodyColor('green', this)" title="冷杉綠"></div>
+        <div class="dot" style="background: #a591b3;" onclick="setBodyColor('purple', this)" title="淺丁香紫"></div>
+        <div class="dot" style="background: #eceef2;" onclick="setBodyColor('white', this)" title="陶瓷白"></div>
       </div>
 
-      <!-- 模組下方細節 -->
-      <div class="under-deco-row">
-        <div class="laser-pill"></div>
-        <div class="flash-dot"></div>
-        <div class="leica-block">
-          <span class="leica-title">LEICA</span>
-          <span class="leica-sub">VARIO-SUMMILUX 1:1.63-2.5/14-120 ASPH.</span>
-        </div>
-      </div>
+      <div class="hud-divider"></div>
 
-      <div class="xiaomi-logo">XIAOMI</div>
+      <button class="hud-btn" onclick="resetView()">重設機</button>
     </div>
-  </div>
 
-  <!-- 底部操作說明 -->
-  <div class="hud-bottom">
-    <b>背屏內</b>：左鍵拖曳移動 ｜ 右鍵 / Shift+左鍵旋轉 ｜ 滾輪縮放壁紙 &nbsp;&nbsp;•&nbsp;&nbsp;
-    <b>機身/背景</b>：左鍵拖曳移動手機 ｜ 右鍵 / Shift+左鍵旋轉手機 ｜ <b>Ctrl + 滾輪</b>縮放手機
+    <!-- 中央手機本體 -->
+    <div class="phone-wrapper" id="phoneWrapper">
+      <div class="phone-body" id="phoneBody">
+        <div class="btn-volume"></div>
+        <div class="btn-power"></div>
+
+        <div class="deco-screen-bezel">
+          <div class="rear-screen" id="rearScreen">
+            <img id="wallpaperImg" class="wallpaper-img" style="display: none;" alt="背屏壁紙" />
+
+            <div class="empty-placeholder" id="emptyPlaceholder">
+              <span>點「<b>選圖</b>」或按 <b>Ctrl+V</b><br>貼上壁紙</span>
+            </div>
+
+            <div class="lens-stack">
+              <div class="camera-ring"></div>
+              <div class="camera-ring"></div>
+            </div>
+
+            <div class="screen-gloss"></div>
+          </div>
+        </div>
+
+        <div class="under-deco-row">
+          <div class="laser-pill"></div>
+          <div class="flash-dot"></div>
+          <div class="leica-block">
+            <span class="leica-title">LEICA</span>
+            <span class="leica-sub">VARIO-SUMMILUX 1:1.63-2.5/14-120 ASPH.</span>
+          </div>
+        </div>
+
+        <div class="xiaomi-logo">XIAOMI</div>
+      </div>
+    </div>
+
+    <!-- 底部操作說明 -->
+    <div class="hud-bottom">
+      <b>手機觸控</b>：單指拖曳移動 ｜ 雙指捏合縮放及轉動（背屏調壁紙，機身／背景調手機）
+    </div>
   </div>
 
   <script>
+    const stage = document.getElementById("stage");
     const phoneWrapper = document.getElementById("phoneWrapper");
     const phoneBody = document.getElementById("phoneBody");
     const rearScreen = document.getElementById("rearScreen");
@@ -479,7 +493,9 @@
     const flipHBtn = document.getElementById("flipHBtn");
     const flipVBtn = document.getElementById("flipVBtn");
 
-    // 狀態物件
+    let imgNaturalW = 0;
+    let imgNaturalH = 0;
+
     let state = {
       imgSrc: null,
       imgX: 0,
@@ -494,7 +510,15 @@
       phoneRot: 0
     };
 
-    // Undo / Redo 歷史紀錄堆疊
+    // 依螢幕大小自動算初始手機縮放，確保手機一開始完整顯示
+    function getInitialPhoneScale() {
+      const wRatio = (window.innerWidth - 24) / 360;
+      const hRatio = (window.innerHeight - 135) / 740;
+      return Math.min(1, Math.max(0.38, Math.min(wRatio, hRatio)));
+    }
+
+    state.phoneScale = getInitialPhoneScale();
+
     const historyStack = [JSON.parse(JSON.stringify(state))];
     let historyIndex = 0;
 
@@ -544,7 +568,6 @@
       redoBtn.disabled = historyIndex >= historyStack.length - 1;
     }
 
-    // 左右倒轉 / 上下倒轉
     function flipHorizontal() {
       if (!state.imgSrc) return;
       state.flipX *= -1;
@@ -559,16 +582,29 @@
       pushHistory();
     }
 
-    // 渲染變形
+    function resetImage() {
+      if (!state.imgSrc) return;
+      const screenW = rearScreen.clientWidth;
+      const screenH = rearScreen.clientHeight;
+      state.imgScale = imgNaturalW && imgNaturalH
+        ? Math.max(screenW / imgNaturalW, screenH / imgNaturalH)
+        : 1;
+      state.imgX = 0;
+      state.imgY = 0;
+      state.imgRot = 0;
+      state.flipX = 1;
+      state.flipY = 1;
+      render();
+      pushHistory();
+    }
+
     function render() {
       phoneWrapper.style.transform = `translate(${state.phoneX}px, ${state.phoneY}px) rotate(${state.phoneRot}deg) scale(${state.phoneScale})`;
       wallpaperImg.style.transform = `translate(-50%, -50%) translate(${state.imgX}px, ${state.imgY}px) rotate(${state.imgRot}deg) scale(${state.imgScale * state.flipX}, ${state.imgScale * state.flipY})`;
-
       flipHBtn.classList.toggle("active", state.flipX === -1);
       flipVBtn.classList.toggle("active", state.flipY === -1);
     }
 
-    // 載入圖片
     function loadImageFile(file) {
       if (!file || !file.type.startsWith("image/")) return;
       const reader = new FileReader();
@@ -576,10 +612,12 @@
         const dataUrl = e.target.result;
         const tempImg = new Image();
         tempImg.onload = () => {
+          imgNaturalW = tempImg.naturalWidth;
+          imgNaturalH = tempImg.naturalHeight;
           const screenW = rearScreen.clientWidth;
           const screenH = rearScreen.clientHeight;
           state.imgSrc = dataUrl;
-          state.imgScale = Math.max(screenW / tempImg.naturalWidth, screenH / tempImg.naturalHeight);
+          state.imgScale = Math.max(screenW / imgNaturalW, screenH / imgNaturalH);
           state.imgX = 0;
           state.imgY = 0;
           state.imgRot = 0;
@@ -602,7 +640,6 @@
       e.target.value = "";
     });
 
-    // Ctrl+V 貼圖
     window.addEventListener("paste", (e) => {
       const items = e.clipboardData?.items;
       if (!items) return;
@@ -614,116 +651,167 @@
       }
     });
 
-    // 拖入圖片檔案
     window.addEventListener("dragover", (e) => e.preventDefault());
     window.addEventListener("drop", (e) => {
       e.preventDefault();
       if (e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
     });
 
-    // 禁用右鍵預設選單以支援右鍵拖曳旋轉
     window.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    let dragMode = null;
-    let lastX = 0;
-    let lastY = 0;
-    let lastAngle = 0;
-    let pivotX = 0;
-    let pivotY = 0;
-    let hasMoved = false;
+    // 統一處理滑鼠與多點觸控手勢
+    let gestureTarget = null; // 'img' | 'phone' | null
+    let activePointers = new Map();
+    let prevCenter = null;
+    let prevDist = null;
+    let prevAngle = null;
+    let hasGestureMoved = false;
 
-    function getAngle(cx, cy, px, py) {
-      return (Math.atan2(py - cy, px - cx) * 180) / Math.PI;
+    function getTouchMetrics(pts) {
+      const arr = Array.from(pts.values());
+      const cx = arr.reduce((s, p) => s + p.x, 0) / arr.length;
+      const cy = arr.reduce((s, p) => s + p.y, 0) / arr.length;
+      let dist = null;
+      let angle = null;
+      if (arr.length >= 2) {
+        const dx = arr[1].x - arr[0].x;
+        const dy = arr[1].y - arr[0].y;
+        dist = Math.hypot(dx, dy);
+        angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+      }
+      return { cx, cy, dist, angle };
     }
 
-    window.addEventListener("mousedown", (e) => {
+    function applyDeltaMove(target, dx, dy) {
+      if (target === "phone") {
+        state.phoneX += dx;
+        state.phoneY += dy;
+      } else if (target === "img") {
+        const localDx = dx / state.phoneScale;
+        const localDy = dy / state.phoneScale;
+        const rad = (-state.phoneRot * Math.PI) / 180;
+        state.imgX += localDx * Math.cos(rad) - localDy * Math.sin(rad);
+        state.imgY += localDx * Math.sin(rad) + localDy * Math.cos(rad);
+      }
+    }
+
+    function applyDeltaScale(target, factor) {
+      if (target === "phone") {
+        state.phoneScale = Math.min(3.5, Math.max(0.25, state.phoneScale * factor));
+      } else if (target === "img") {
+        state.imgScale = Math.min(6, Math.max(0.1, state.imgScale * factor));
+      }
+    }
+
+    function applyDeltaRotate(target, deltaDeg) {
+      if (target === "phone") {
+        state.phoneRot += deltaDeg;
+      } else if (target === "img") {
+        state.imgRot += deltaDeg;
+      }
+    }
+
+    stage.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".hud-top")) return;
 
-      const isRightOrShift = e.button === 2 || e.shiftKey;
       const insideScreen = !!e.target.closest("#rearScreen");
+      if (activePointers.size === 0) {
+        gestureTarget = (insideScreen && state.imgSrc) ? "img" : "phone";
+        hasGestureMoved = false;
+      }
 
-      hasMoved = false;
-      lastX = e.clientX;
-      lastY = e.clientY;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const m = getTouchMetrics(activePointers);
+      prevCenter = { x: m.cx, y: m.cy };
+      prevDist = m.dist;
+      prevAngle = m.angle;
 
-      if (insideScreen && state.imgSrc) {
-        const rect = rearScreen.getBoundingClientRect();
-        pivotX = rect.left + rect.width / 2;
-        pivotY = rect.top + rect.height / 2;
-        if (isRightOrShift) {
-          dragMode = "img-rotate";
-          lastAngle = getAngle(pivotX, pivotY, e.clientX, e.clientY);
-        } else {
-          dragMode = "img-move";
-        }
-      } else {
-        const rect = phoneWrapper.getBoundingClientRect();
-        pivotX = rect.left + rect.width / 2;
-        pivotY = rect.top + rect.height / 2;
-        if (isRightOrShift) {
-          dragMode = "phone-rotate";
-          lastAngle = getAngle(pivotX, pivotY, e.clientX, e.clientY);
-        } else {
-          dragMode = "phone-move";
-        }
+      // 滑鼠右鍵或 Shift+左鍵拖曳旋轉
+      if (e.pointerType === "mouse" && (e.button === 2 || e.shiftKey)) {
+        gestureTarget = (insideScreen && state.imgSrc) ? "img-rot" : "phone-rot";
+        const box = (insideScreen && state.imgSrc)
+          ? rearScreen.getBoundingClientRect()
+          : phoneWrapper.getBoundingClientRect();
+        const px = box.left + box.width / 2;
+        const py = box.top + box.height / 2;
+        prevAngle = (Math.atan2(e.clientY - py, e.clientX - px) * 180) / Math.PI;
       }
     });
 
-    window.addEventListener("mousemove", (e) => {
-      if (!dragMode) return;
-      hasMoved = true;
+    stage.addEventListener("pointermove", (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      hasGestureMoved = true;
 
-      if (dragMode === "phone-move") {
-        state.phoneX += e.clientX - lastX;
-        state.phoneY += e.clientY - lastY;
-        lastX = e.clientX;
-        lastY = e.clientY;
-      } else if (dragMode === "phone-rotate") {
-        const curAngle = getAngle(pivotX, pivotY, e.clientX, e.clientY);
-        state.phoneRot += curAngle - lastAngle;
-        lastAngle = curAngle;
-      } else if (dragMode === "img-move") {
-        const dx = (e.clientX - lastX) / state.phoneScale;
-        const dy = (e.clientY - lastY) / state.phoneScale;
-        lastX = e.clientX;
-        lastY = e.clientY;
-
-        const rad = (-state.phoneRot * Math.PI) / 180;
-        state.imgX += dx * Math.cos(rad) - dy * Math.sin(rad);
-        state.imgY += dx * Math.sin(rad) + dy * Math.cos(rad);
-      } else if (dragMode === "img-rotate") {
-        const curAngle = getAngle(pivotX, pivotY, e.clientX, e.clientY);
-        state.imgRot += curAngle - lastAngle;
-        lastAngle = curAngle;
+      if (gestureTarget === "img-rot" || gestureTarget === "phone-rot") {
+        const isImg = gestureTarget === "img-rot";
+        const box = isImg
+          ? rearScreen.getBoundingClientRect()
+          : phoneWrapper.getBoundingClientRect();
+        const px = box.left + box.width / 2;
+        const py = box.top + box.height / 2;
+        const curAngle = (Math.atan2(e.clientY - py, e.clientX - px) * 180) / Math.PI;
+        applyDeltaRotate(isImg ? "img" : "phone", curAngle - prevAngle);
+        prevAngle = curAngle;
+        render();
+        return;
       }
 
+      const m = getTouchMetrics(activePointers);
+      if (prevCenter) {
+        applyDeltaMove(gestureTarget, m.cx - prevCenter.x, m.cy - prevCenter.y);
+      }
+      if (prevDist && m.dist && prevDist > 10) {
+        applyDeltaScale(gestureTarget, m.dist / prevDist);
+      }
+      if (prevAngle !== null && m.angle !== null && activePointers.size >= 2) {
+        let diff = m.angle - prevAngle;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        applyDeltaRotate(gestureTarget, diff);
+      }
+
+      prevCenter = { x: m.cx, y: m.cy };
+      prevDist = m.dist;
+      prevAngle = m.angle;
       render();
     });
 
-    window.addEventListener("mouseup", () => {
-      if (dragMode && hasMoved) {
-        pushHistory();
-      }
-      dragMode = null;
-    });
+    function endPointer(e) {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.delete(e.pointerId);
 
+      if (activePointers.size === 0) {
+        if (hasGestureMoved) pushHistory();
+        gestureTarget = null;
+        prevCenter = null;
+        prevDist = null;
+        prevAngle = null;
+      } else {
+        const m = getTouchMetrics(activePointers);
+        prevCenter = { x: m.cx, y: m.cy };
+        prevDist = m.dist;
+        prevAngle = m.angle;
+      }
+    }
+
+    stage.addEventListener("pointerup", endPointer);
+    stage.addEventListener("pointercancel", endPointer);
+
+    // 電腦滾輪縮放
     let wheelTimer = null;
-    window.addEventListener("wheel", (e) => {
+    stage.addEventListener("wheel", (e) => {
       e.preventDefault();
       const insideScreen = !!e.target.closest("#rearScreen");
       const factor = e.deltaY < 0 ? 1.08 : 0.925;
-
-      if (e.ctrlKey || e.metaKey || !insideScreen || !state.imgSrc) {
-        state.phoneScale = Math.min(3.5, Math.max(0.3, state.phoneScale * factor));
-      } else {
-        state.imgScale = Math.min(6, Math.max(0.1, state.imgScale * factor));
-      }
-
+      const target = (e.ctrlKey || e.metaKey || !insideScreen || !state.imgSrc) ? "phone" : "img";
+      applyDeltaScale(target, factor);
       render();
       clearTimeout(wheelTimer);
       wheelTimer = setTimeout(() => pushHistory(), 250);
     }, { passive: false });
 
+    // 快捷鍵 Ctrl+Z / Ctrl+Y
     window.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey) {
         const key = e.key.toLowerCase();
@@ -740,7 +828,7 @@
     function resetView() {
       state.phoneX = 0;
       state.phoneY = 0;
-      state.phoneScale = 1;
+      state.phoneScale = getInitialPhoneScale();
       state.phoneRot = 0;
       render();
       pushHistory();
@@ -755,6 +843,8 @@
       document.querySelectorAll(".dot").forEach((d) => d.classList.remove("active"));
       el.classList.add("active");
     }
+
+    render();
   </script>
 </body>
 </html>
