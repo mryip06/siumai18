@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小米 18 妙享背屏壁紙模擬器</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at center, #232834 0%, #0b0d11 100%);
+      color: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
+
+    body:active {
+      cursor: grabbing;
+    }
+
+    /* 頂部極簡浮動操作提示與小工具列 */
+    .hud-top {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(20, 23, 30, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #d1d5db;
+      z-index: 100;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .hud-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f3f4f6;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .hud-btn:hover:not(:disabled) {
+      background: rgba(255, 105, 0, 0.25);
+      border-color: #ff6900;
+      color: #fff;
+    }
+
+    .hud-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .color-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s;
+    }
+
+    .dot:hover {
+      transform: scale(1.2);
+    }
+
+    .dot.active {
+      border-color: #ff6900;
+      box-shadow: 0 0 0 2px rgba(255, 105, 0, 0.4);
+    }
+
+    /* 底部極簡快捷鍵提示 */
+    .hud-bottom {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(16, 18, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: #9ca3af;
+      z-index: 100;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .hud-bottom b {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    /* 整部手機變形容器 (支援自由移動、縮放、旋轉) */
+    .phone-wrapper {
+      transform-origin: center center;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 手機機身本體 (預設冷杉綠) */
+    .phone-body {
+      width: 344px;
+      height: 730px;
+      border-radius: 52px;
+      padding: 16px;
+      position: relative;
+      background: linear-gradient(155deg, #4b6352 0%, #314437 55%, #233328 100%);
+      box-shadow:
+        0 35px 75px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 3px #6b8573,
+        inset 0 0 14px rgba(255, 255, 255, 0.25);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* 淺丁香紫 */
+    .phone-body.color-purple {
+      background: linear-gradient(155deg, #b8a5c4 0%, #9681a3 55%, #7a6687 100%);
+      box-shadow:
+        0 35px 75px rgba(0, 0, 0, 0.7),
+        inset 0 0 0 3px #d2c2dc,
+        inset 0 0 14px rgba(255, 255, 255, 0.45);
+    }
+
+    /* 曜石黑 */
+    .phone-body.color-dark {
+      background: linear-gradient(155deg, #2b2f38 0%, #17191f 60%, #101216 100%);
+      box-shadow:
+        0 35px 75px rgba(0, 0, 0, 0.8),
+        inset 0 0 0 3px #4b5262,
+        inset 0 0 14px rgba(255, 255, 255, 0.12);
+    }
+
+    /* 陶瓷白 */
+    .phone-body.color-white {
+      background: linear-gradient(155deg, #f5f6f8 0%, #dfe2e8 60%, #cfd3db 100%);
+      box-shadow:
+        0 35px 75px rgba(0, 0, 0, 0.6),
+        inset 0 0 0 3px #ffffff,
+        inset 0 0 14px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 側邊按鍵 */
+    .btn-volume {
+      position: absolute;
+      left: -4px;
+      top: 155px;
+      width: 4px;
+      height: 76px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 3px 0 0 3px;
+    }
+    .btn-power {
+      position: absolute;
+      left: -4px;
+      top: 252px;
+      width: 4px;
+      height: 46px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 3px 0 0 3px;
+    }
+
+    /* 一體式整塊橫向滿版妙享背屏 */
+    .deco-screen-bezel {
+      width: 100%;
+      height: 218px;
+      background: #0a0b0d;
+      border-radius: 38px;
+      padding: 6px;
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.22);
+      position: relative;
+    }
+
+    .rear-screen {
+      width: 100%;
+      height: 100%;
+      background: #050608;
+      border-radius: 32px;
+      position: relative;
+      overflow: hidden;
+      cursor: move;
+    }
+
+    /* 壁紙圖片 */
+    .wallpaper-img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: center center;
+      max-width: none;
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform;
+    }
+
+    /* 空白提示 */
+    .empty-placeholder {
+      position: absolute;
+      top: 0;
+      right: 12px;
+      bottom: 0;
+      left: 105px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #8b93a5;
+      font-size: 12px;
+      line-height: 1.5;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .empty-placeholder b {
+      color: #ff6900;
+    }
+
+    /* 嵌在螢幕左側的兩粒直排大鏡頭 */
+    .lens-stack {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .camera-ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #2b303a 0%, #090a0d 62%, #1a1d24 100%);
+      border: 3.5px solid #16181d;
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.14),
+        inset 0 0 16px #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .camera-ring::before {
+      content: "";
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #1f293d 0%, #050608 75%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .camera-ring::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(110, 168, 255, 0.55), rgba(15, 23, 42, 0.9) 70%);
+    }
+
+    /* 玻璃高光反光層 */
+    .screen-gloss {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        130deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.02) 38%,
+        rgba(255, 255, 255, 0) 65%
+      );
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    /* 模組下方傳感器 + 閃光燈 + LEICA */
+    .under-deco-row {
+      margin-top: 14px;
+      padding-left: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .laser-pill {
+      width: 42px;
+      height: 13px;
+      background: #0d0f12;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    .flash-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffdf5 20%, #e5dcc5 75%, #b8ae96 100%);
+      border: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .leica-block {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .phone-body.color-white .leica-block {
+      color: rgba(0, 0, 0, 0.75);
+    }
+
+    .leica-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+    }
+
+    .leica-sub {
+      font-size: 5.5px;
+      letter-spacing: 0.4px;
+      opacity: 0.75;
+    }
+
+    /* XIAOMI Logo */
+    .xiaomi-logo {
+      position: absolute;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: rgba(255, 255, 255, 0.82);
+      pointer-events: none;
+    }
+
+    .phone-body.color-white .xiaomi-logo {
+      color: rgba(0, 0, 0, 0.72);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部極簡懸浮工具列 -->
+  <div class="hud-top">
+    <button class="hud-btn" onclick="document.getElementById('fileInput').click()">📁 選圖 / Ctrl+V</button>
+    <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+
+    <div class="hud-divider"></div>
+
+    <button class="hud-btn" id="undoBtn" onclick="undo()" disabled title="Ctrl + Z">↶ 復原</button>
+    <button class="hud-btn" id="redoBtn" onclick="redo()" disabled title="Ctrl + Y">↷ 重做</button>
+
+    <div class="hud-divider"></div>
+
+    <div class="color-dots" title="切換機身配色">
+      <div class="dot active" style="background: #3d5243;" onclick="setBodyColor('green', this)"></div>
+      <div class="dot" style="background: #a591b3;" onclick="setBodyColor('purple', this)"></div>
+      <div class="dot" style="background: #232730;" onclick="setBodyColor('dark', this)"></div>
+      <div class="dot" style="background: #eceef2;" onclick="setBodyColor('white', this)"></div>
+    </div>
+
+    <div class="hud-divider"></div>
+
+    <button class="hud-btn" onclick="resetView()">重設位置</button>
+  </div>
+
+  <!-- 中央手機本體 -->
+  <div class="phone-wrapper" id="phoneWrapper">
+    <div class="phone-body" id="phoneBody">
+      <div class="btn-volume"></div>
+      <div class="btn-power"></div>
+
+      <!-- 一體化滿版妙享背屏 -->
+      <div class="deco-screen-bezel">
+        <div class="rear-screen" id="rearScreen">
+          <img id="wallpaperImg" class="wallpaper-img" style="display: none;" alt="背屏壁紙" />
+
+          <div class="empty-placeholder" id="emptyPlaceholder">
+            <span>按 <b>Ctrl + V</b> 貼上圖片<br>或直接拖入圖片</span>
+          </div>
+
+          <!-- 左側兩粒直排大鏡頭 -->
+          <div class="lens-stack">
+            <div class="camera-ring"></div>
+            <div class="camera-ring"></div>
+          </div>
+
+          <div class="screen-gloss"></div>
+        </div>
+      </div>
+
+      <!-- 模組下方細節 -->
+      <div class="under-deco-row">
+        <div class="laser-pill"></div>
+        <div class="flash-dot"></div>
+        <div class="leica-block">
+          <span class="leica-title">LEICA</span>
+          <span class="leica-sub">VARIO-SUMMILUX 1:1.63-2.5/14-120 ASPH.</span>
+        </div>
+      </div>
+
+      <div class="xiaomi-logo">XIAOMI</div>
+    </div>
+  </div>
+
+  <!-- 底部操作說明 -->
+  <div class="hud-bottom">
+    <b>背屏內</b>：左鍵拖曳移動 ｜ 右鍵 / Shift+左鍵旋轉 ｜ 滾輪縮放壁紙 &nbsp;&nbsp;•&nbsp;&nbsp;
+    <b>機身/背景</b>：左鍵拖曳移動手機 ｜ 右鍵 / Shift+左鍵旋轉手機 ｜ <b>Ctrl + 滾輪</b>縮放手機
+  </div>
+
+  <script>
+    const phoneWrapper = document.getElementById("phoneWrapper");
+    const phoneBody = document.getElementById("phoneBody");
+    const rearScreen = document.getElementById("rearScreen");
+    const wallpaperImg = document.getElementById("wallpaperImg");
+    const emptyPlaceholder = document.getElementById("emptyPlaceholder");
+    const undoBtn = document.getElementById("undoBtn");
+    const redoBtn = document.getElementById("redoBtn");
+
+    // 狀態物件
+    let state = {
+      imgSrc: null,
+      imgX: 0,
+      imgY: 0,
+      imgScale: 1,
+      imgRot: 0,
+      phoneX: 0,
+      phoneY: 0,
+      phoneScale: 1,
+      phoneRot: 0
+    };
+
+    // Undo / Redo 歷史紀錄堆疊
+    const historyStack = [JSON.parse(JSON.stringify(state))];
+    let historyIndex = 0;
+
+    function pushHistory() {
+      const currentSnap = JSON.stringify(state);
+      if (historyStack[historyIndex] === currentSnap) return;
+      historyStack.splice(historyIndex + 1);
+      historyStack.push(currentSnap);
+      if (historyStack.length > 60) historyStack.shift();
+      historyIndex = historyStack.length - 1;
+      updateHistoryButtons();
+    }
+
+    function applySnapshot(snapStr) {
+      const prevSrc = state.imgSrc;
+      state = JSON.parse(snapStr);
+      if (state.imgSrc !== prevSrc) {
+        if (state.imgSrc) {
+          wallpaperImg.src = state.imgSrc;
+          wallpaperImg.style.display = "block";
+          emptyPlaceholder.style.display = "none";
+        } else {
+          wallpaperImg.style.display = "none";
+          emptyPlaceholder.style.display = "flex";
+        }
+      }
+      render();
+      updateHistoryButtons();
+    }
+
+    function undo() {
+      if (historyIndex > 0) {
+        historyIndex--;
+        applySnapshot(historyStack[historyIndex]);
+      }
+    }
+
+    function redo() {
+      if (historyIndex < historyStack.length - 1) {
+        historyIndex++;
+        applySnapshot(historyStack[historyIndex]);
+      }
+    }
+
+    function updateHistoryButtons() {
+      undoBtn.disabled = historyIndex <= 0;
+      redoBtn.disabled = historyIndex >= historyStack.length - 1;
+    }
+
+    // 渲染變形
+    function render() {
+      phoneWrapper.style.transform = `translate(${state.phoneX}px, ${state.phoneY}px) rotate(${state.phoneRot}deg) scale(${state.phoneScale})`;
+      wallpaperImg.style.transform = `translate(-50%, -50%) translate(${state.imgX}px, ${state.imgY}px) rotate(${state.imgRot}deg) scale(${state.imgScale})`;
+    }
+
+    // 載入圖片
+    function loadImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const tempImg = new Image();
+        tempImg.onload = () => {
+          const screenW = rearScreen.clientWidth;
+          const screenH = rearScreen.clientHeight;
+          state.imgSrc = dataUrl;
+          state.imgScale = Math.max(screenW / tempImg.naturalWidth, screenH / tempImg.naturalHeight);
+          state.imgX = 0;
+          state.imgY = 0;
+          state.imgRot = 0;
+
+          wallpaperImg.src = dataUrl;
+          wallpaperImg.style.display = "block";
+          emptyPlaceholder.style.display = "none";
+          render();
+          pushHistory();
+        };
+        tempImg.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      if (e.target.files[0]) loadImageFile(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    // Ctrl+V 貼圖
+    window.addEventListener("paste", (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let item of items) {
+        if (item.type.startsWith("image/")) {
+          loadImageFile(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    // 拖入圖片檔案
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
+    });
+
+    // 禁用右鍵預設選單以支援右鍵拖曳旋轉
+    window.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    // 互動模式管理：
+    // 'img-move' | 'img-rotate' | 'phone-move' | 'phone-rotate' | null
+    let dragMode = null;
+    let lastX = 0;
+    let lastY = 0;
+    let lastAngle = 0;
+    let pivotX = 0;
+    let pivotY = 0;
+    let hasMoved = false;
+
+    function getAngle(cx, cy, px, py) {
+      return (Math.atan2(py - cy, px - cx) * 180) / Math.PI;
+    }
+
+    window.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".hud-top")) return;
+
+      const isRightOrShift = e.button === 2 || e.shiftKey;
+      const insideScreen = !!e.target.closest("#rearScreen");
+
+      hasMoved = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+
+      if (insideScreen && state.imgSrc) {
+        const rect = rearScreen.getBoundingClientRect();
+        pivotX = rect.left + rect.width / 2;
+        pivotY = rect.top + rect.height / 2;
+        if (isRightOrShift) {
+          dragMode = "img-rotate";
+          lastAngle = getAngle(pivotX, pivotY, e.clientX, e.clientY);
+        } else {
+          dragMode = "img-move";
+        }
+      } else {
+        const rect = phoneWrapper.getBoundingClientRect();
+        pivotX = rect.left + rect.width / 2;
+        pivotY = rect.top + rect.height / 2;
+        if (isRightOrShift) {
+          dragMode = "phone-rotate";
+          lastAngle = getAngle(pivotX, pivotY, e.clientX, e.clientY);
+        } else {
+          dragMode = "phone-move";
+        }
+      }
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!dragMode) return;
+      hasMoved = true;
+
+      if (dragMode === "phone-move") {
+        state.phoneX += e.clientX - lastX;
+        state.phoneY += e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      } else if (dragMode === "phone-rotate") {
+        const curAngle = getAngle(pivotX, pivotY, e.clientX, e.clientY);
+        state.phoneRot += curAngle - lastAngle;
+        lastAngle = curAngle;
+      } else if (dragMode === "img-move") {
+        // 補償手機的縮放與旋轉角度，讓拖曳方向永遠跟隨鼠標
+        const dx = (e.clientX - lastX) / state.phoneScale;
+        const dy = (e.clientY - lastY) / state.phoneScale;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        const rad = (-state.phoneRot * Math.PI) / 180;
+        state.imgX += dx * Math.cos(rad) - dy * Math.sin(rad);
+        state.imgY += dx * Math.sin(rad) + dy * Math.cos(rad);
+      } else if (dragMode === "img-rotate") {
+        const curAngle = getAngle(pivotX, pivotY, e.clientX, e.clientY);
+        state.imgRot += curAngle - lastAngle;
+        lastAngle = curAngle;
+      }
+
+      render();
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (dragMode && hasMoved) {
+        pushHistory();
+      }
+      dragMode = null;
+    });
+
+    // 滾輪縮放：Ctrl + 滾輪（或在手機外）縮放手機；背屏內直接滾輪縮放壁紙
+    let wheelTimer = null;
+    window.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const insideScreen = !!e.target.closest("#rearScreen");
+      const factor = e.deltaY < 0 ? 1.08 : 0.925;
+
+      if (e.ctrlKey || e.metaKey || !insideScreen || !state.imgSrc) {
+        // 縮放整部手機
+        state.phoneScale = Math.min(3.5, Math.max(0.3, state.phoneScale * factor));
+      } else {
+        // 縮放背屏壁紙
+        state.imgScale = Math.min(6, Math.max(0.1, state.imgScale * factor));
+      }
+
+      render();
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => pushHistory(), 250);
+    }, { passive: false });
+
+    // 快捷鍵 Ctrl+Z / Ctrl+Y
+    window.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        const key = e.key.toLowerCase();
+        if (key === "z" && !e.shiftKey) {
+          e.preventDefault();
+          undo();
+        } else if (key === "y" || (key === "z" && e.shiftKey)) {
+          e.preventDefault();
+          redo();
+        }
+      }
+    });
+
+    // 重設手機位置與角度
+    function resetView() {
+      state.phoneX = 0;
+      state.phoneY = 0;
+      state.phoneScale = 1;
+      state.phoneRot = 0;
+      render();
+      pushHistory();
+    }
+
+    // 切換機身配色
+    function setBodyColor(color, el) {
+      phoneBody.classList.remove("color-purple", "color-dark", "color-white");
+      if (color === "purple") phoneBody.classList.add("color-purple");
+      if (color === "dark") phoneBody.classList.add("color-dark");
+      if (color === "white") phoneBody.classList.add("color-white");
+
+      document.querySelectorAll(".dot").forEach((d) => d.classList.remove("active"));
+      el.classList.add("active");
+    }
+  </script>
+</body>
+</html>
