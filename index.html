@@ -29,7 +29,7 @@
       cursor: grabbing;
     }
 
-    /* 頂部極簡浮動操作提示與小工具列 */
+    /* 頂部極簡懸浮工具列 */
     .hud-top {
       position: fixed;
       top: 16px;
@@ -38,10 +38,10 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      background: rgba(20, 23, 30, 0.78);
+      background: rgba(20, 23, 30, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(12px);
-      padding: 8px 16px;
+      padding: 8px 18px;
       border-radius: 999px;
       font-size: 12px;
       color: #d1d5db;
@@ -52,7 +52,7 @@
 
     .hud-divider {
       width: 1px;
-      height: 14px;
+      height: 18px;
       background: rgba(255, 255, 255, 0.15);
     }
 
@@ -60,9 +60,9 @@
       background: transparent;
       border: 1px solid rgba(255, 255, 255, 0.16);
       color: #f3f4f6;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 12px;
       cursor: pointer;
       transition: all 0.15s;
     }
@@ -73,33 +73,42 @@
       color: #fff;
     }
 
+    .hud-btn.active {
+      background: rgba(255, 105, 0, 0.28);
+      border-color: #ff6900;
+      color: #ff9d5c;
+      font-weight: 600;
+    }
+
     .hud-btn:disabled {
       opacity: 0.35;
       cursor: not-allowed;
     }
 
+    /* 顏色選擇按鈕放大 100% (15px -> 30px) */
     .color-dots {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 10px;
     }
 
     .dot {
-      width: 15px;
-      height: 15px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       cursor: pointer;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      transition: transform 0.15s;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
     }
 
     .dot:hover {
-      transform: scale(1.2);
+      transform: scale(1.1);
     }
 
     .dot.active {
       border-color: #ff6900;
-      box-shadow: 0 0 0 2px rgba(255, 105, 0, 0.4);
+      box-shadow: 0 0 0 3px rgba(255, 105, 0, 0.42);
+      transform: scale(1.05);
     }
 
     /* 底部極簡快捷鍵提示 */
@@ -125,7 +134,7 @@
       font-weight: 600;
     }
 
-    /* 整部手機變形容器 (支援自由移動、縮放、旋轉) */
+    /* 整部手機變形容器 */
     .phone-wrapper {
       transform-origin: center center;
       will-change: transform;
@@ -134,19 +143,28 @@
       justify-content: center;
     }
 
-    /* 手機機身本體 (預設冷杉綠) */
+    /* 手機機身本體：預設曜石黑 */
     .phone-body {
       width: 344px;
       height: 730px;
       border-radius: 52px;
       padding: 16px;
       position: relative;
+      background: linear-gradient(155deg, #2b2f38 0%, #17191f 60%, #101216 100%);
+      box-shadow:
+        0 35px 75px rgba(0, 0, 0, 0.8),
+        inset 0 0 0 3px #4b5262,
+        inset 0 0 14px rgba(255, 255, 255, 0.12);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* 冷杉綠 */
+    .phone-body.color-green {
       background: linear-gradient(155deg, #4b6352 0%, #314437 55%, #233328 100%);
       box-shadow:
         0 35px 75px rgba(0, 0, 0, 0.75),
         inset 0 0 0 3px #6b8573,
         inset 0 0 14px rgba(255, 255, 255, 0.25);
-      transition: background 0.3s ease, box-shadow 0.3s ease;
     }
 
     /* 淺丁香紫 */
@@ -156,15 +174,6 @@
         0 35px 75px rgba(0, 0, 0, 0.7),
         inset 0 0 0 3px #d2c2dc,
         inset 0 0 14px rgba(255, 255, 255, 0.45);
-    }
-
-    /* 曜石黑 */
-    .phone-body.color-dark {
-      background: linear-gradient(155deg, #2b2f38 0%, #17191f 60%, #101216 100%);
-      box-shadow:
-        0 35px 75px rgba(0, 0, 0, 0.8),
-        inset 0 0 0 3px #4b5262,
-        inset 0 0 14px rgba(255, 255, 255, 0.12);
     }
 
     /* 陶瓷白 */
@@ -392,16 +401,21 @@
 
     <div class="hud-divider"></div>
 
+    <button class="hud-btn" id="flipHBtn" onclick="flipHorizontal()" title="左右倒轉">↔ 左右倒轉</button>
+    <button class="hud-btn" id="flipVBtn" onclick="flipVertical()" title="上下倒轉">↕ 上下倒轉</button>
+
+    <div class="hud-divider"></div>
+
     <button class="hud-btn" id="undoBtn" onclick="undo()" disabled title="Ctrl + Z">↶ 復原</button>
     <button class="hud-btn" id="redoBtn" onclick="redo()" disabled title="Ctrl + Y">↷ 重做</button>
 
     <div class="hud-divider"></div>
 
-    <div class="color-dots" title="切換機身配色">
-      <div class="dot active" style="background: #3d5243;" onclick="setBodyColor('green', this)"></div>
-      <div class="dot" style="background: #a591b3;" onclick="setBodyColor('purple', this)"></div>
-      <div class="dot" style="background: #232730;" onclick="setBodyColor('dark', this)"></div>
-      <div class="dot" style="background: #eceef2;" onclick="setBodyColor('white', this)"></div>
+    <div class="color-dots" title="切換機身配色（預設黑色）">
+      <div class="dot active" style="background: #232730;" onclick="setBodyColor('dark', this)" title="曜石黑"></div>
+      <div class="dot" style="background: #3d5243;" onclick="setBodyColor('green', this)" title="冷杉綠"></div>
+      <div class="dot" style="background: #a591b3;" onclick="setBodyColor('purple', this)" title="淺丁香紫"></div>
+      <div class="dot" style="background: #eceef2;" onclick="setBodyColor('white', this)" title="陶瓷白"></div>
     </div>
 
     <div class="hud-divider"></div>
@@ -462,6 +476,8 @@
     const emptyPlaceholder = document.getElementById("emptyPlaceholder");
     const undoBtn = document.getElementById("undoBtn");
     const redoBtn = document.getElementById("redoBtn");
+    const flipHBtn = document.getElementById("flipHBtn");
+    const flipVBtn = document.getElementById("flipVBtn");
 
     // 狀態物件
     let state = {
@@ -470,6 +486,8 @@
       imgY: 0,
       imgScale: 1,
       imgRot: 0,
+      flipX: 1,
+      flipY: 1,
       phoneX: 0,
       phoneY: 0,
       phoneScale: 1,
@@ -526,10 +544,28 @@
       redoBtn.disabled = historyIndex >= historyStack.length - 1;
     }
 
+    // 左右倒轉 / 上下倒轉
+    function flipHorizontal() {
+      if (!state.imgSrc) return;
+      state.flipX *= -1;
+      render();
+      pushHistory();
+    }
+
+    function flipVertical() {
+      if (!state.imgSrc) return;
+      state.flipY *= -1;
+      render();
+      pushHistory();
+    }
+
     // 渲染變形
     function render() {
       phoneWrapper.style.transform = `translate(${state.phoneX}px, ${state.phoneY}px) rotate(${state.phoneRot}deg) scale(${state.phoneScale})`;
-      wallpaperImg.style.transform = `translate(-50%, -50%) translate(${state.imgX}px, ${state.imgY}px) rotate(${state.imgRot}deg) scale(${state.imgScale})`;
+      wallpaperImg.style.transform = `translate(-50%, -50%) translate(${state.imgX}px, ${state.imgY}px) rotate(${state.imgRot}deg) scale(${state.imgScale * state.flipX}, ${state.imgScale * state.flipY})`;
+
+      flipHBtn.classList.toggle("active", state.flipX === -1);
+      flipVBtn.classList.toggle("active", state.flipY === -1);
     }
 
     // 載入圖片
@@ -547,6 +583,8 @@
           state.imgX = 0;
           state.imgY = 0;
           state.imgRot = 0;
+          state.flipX = 1;
+          state.flipY = 1;
 
           wallpaperImg.src = dataUrl;
           wallpaperImg.style.display = "block";
@@ -586,8 +624,6 @@
     // 禁用右鍵預設選單以支援右鍵拖曳旋轉
     window.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // 互動模式管理：
-    // 'img-move' | 'img-rotate' | 'phone-move' | 'phone-rotate' | null
     let dragMode = null;
     let lastX = 0;
     let lastY = 0;
@@ -647,7 +683,6 @@
         state.phoneRot += curAngle - lastAngle;
         lastAngle = curAngle;
       } else if (dragMode === "img-move") {
-        // 補償手機的縮放與旋轉角度，讓拖曳方向永遠跟隨鼠標
         const dx = (e.clientX - lastX) / state.phoneScale;
         const dy = (e.clientY - lastY) / state.phoneScale;
         lastX = e.clientX;
@@ -672,7 +707,6 @@
       dragMode = null;
     });
 
-    // 滾輪縮放：Ctrl + 滾輪（或在手機外）縮放手機；背屏內直接滾輪縮放壁紙
     let wheelTimer = null;
     window.addEventListener("wheel", (e) => {
       e.preventDefault();
@@ -680,10 +714,8 @@
       const factor = e.deltaY < 0 ? 1.08 : 0.925;
 
       if (e.ctrlKey || e.metaKey || !insideScreen || !state.imgSrc) {
-        // 縮放整部手機
         state.phoneScale = Math.min(3.5, Math.max(0.3, state.phoneScale * factor));
       } else {
-        // 縮放背屏壁紙
         state.imgScale = Math.min(6, Math.max(0.1, state.imgScale * factor));
       }
 
@@ -692,7 +724,6 @@
       wheelTimer = setTimeout(() => pushHistory(), 250);
     }, { passive: false });
 
-    // 快捷鍵 Ctrl+Z / Ctrl+Y
     window.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey) {
         const key = e.key.toLowerCase();
@@ -706,7 +737,6 @@
       }
     });
 
-    // 重設手機位置與角度
     function resetView() {
       state.phoneX = 0;
       state.phoneY = 0;
@@ -716,11 +746,10 @@
       pushHistory();
     }
 
-    // 切換機身配色
     function setBodyColor(color, el) {
-      phoneBody.classList.remove("color-purple", "color-dark", "color-white");
+      phoneBody.classList.remove("color-green", "color-purple", "color-white");
+      if (color === "green") phoneBody.classList.add("color-green");
       if (color === "purple") phoneBody.classList.add("color-purple");
-      if (color === "dark") phoneBody.classList.add("color-dark");
       if (color === "white") phoneBody.classList.add("color-white");
 
       document.querySelectorAll(".dot").forEach((d) => d.classList.remove("active"));
