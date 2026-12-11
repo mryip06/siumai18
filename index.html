@@ -117,6 +117,13 @@
       font-weight: 700;
     }
 
+    .hud-btn.export-btn {
+      background: rgba(37, 99, 235, 0.28);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #dbeafe;
+      font-weight: 600;
+    }
+
     .hud-btn:active:not(:disabled),
     .hud-btn:hover:not(:disabled) {
       background: rgba(255, 105, 0, 0.3);
@@ -129,6 +136,12 @@
       background: #ff7b1a;
     }
 
+    .hud-btn.export-btn:active,
+    .hud-btn.export-btn:hover {
+      background: rgba(37, 99, 235, 0.5);
+      border-color: #93c5fd;
+    }
+
     .hud-btn.active {
       background: rgba(255, 105, 0, 0.34);
       border-color: #ff6900;
@@ -139,6 +152,85 @@
     .hud-btn:disabled {
       opacity: 0.32;
       cursor: not-allowed;
+    }
+
+    /* 匯出選項彈窗 */
+    .export-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .export-modal-backdrop.show {
+      display: flex;
+    }
+
+    .export-modal {
+      width: 100%;
+      max-width: 310px;
+      background: #171b24;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .export-modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f9fafb;
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .export-choice-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f3f4f6;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      touch-action: manipulation;
+    }
+
+    .export-choice-btn span {
+      font-size: 11px;
+      font-weight: 400;
+      color: #9ca3af;
+    }
+
+    .export-choice-btn:hover,
+    .export-choice-btn:active {
+      background: rgba(255, 105, 0, 0.24);
+      border-color: #ff6900;
+    }
+
+    .export-cancel-btn {
+      margin-top: 2px;
+      width: 100%;
+      padding: 8px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 12px;
+      cursor: pointer;
     }
 
     /* 直行排列的顏色圓點 (30px) */
@@ -588,6 +680,8 @@
         <button class="hud-btn" id="redoBtn" onclick="redo()" disabled title="Ctrl+Y">↷<br>重</button>
       </div>
 
+      <button class="hud-btn export-btn" onclick="openExportModal()" title="匯出圖片">📤<br>匯出</button>
+
       <div class="hud-divider"></div>
 
       <div class="color-dots">
@@ -599,6 +693,22 @@
     </div>
 
     <div class="toast-msg" id="toastMsg"></div>
+
+    <!-- 匯出範圍選擇彈窗 -->
+    <div class="export-modal-backdrop" id="exportModal" onclick="closeExportModal(event)">
+      <div class="export-modal" onclick="event.stopPropagation()">
+        <div class="export-modal-title">選擇匯出圖片範圍</div>
+        <button class="export-choice-btn" onclick="exportImage('full')">
+          📱 整個手機
+          <span>包含完整機身、背屏壁紙、鏡頭與配色</span>
+        </button>
+        <button class="export-choice-btn" onclick="exportImage('leica')">
+          ⬆️ 上面包括 Leica 區
+          <span>包含機頂、妙享背屏與下方閃光燈／Leica 標誌區</span>
+        </button>
+        <button class="export-cancel-btn" onclick="closeExportModal()">取消</button>
+      </div>
+    </div>
 
     <!-- 中央手機本體 -->
     <div class="phone-wrapper" id="phoneWrapper">
@@ -629,7 +739,7 @@
           </div>
         </div>
 
-        <div class="under-deco-row">
+        <div class="under-deco-row" id="underDecoRow">
           <div class="laser-pill"></div>
           <div class="flash-dot"></div>
           <div class="leica-block">
@@ -663,6 +773,7 @@
     const flipVBtn = document.getElementById("flipVBtn");
     const fileInput = document.getElementById("fileInput");
     const toastMsg = document.getElementById("toastMsg");
+    const exportModal = document.getElementById("exportModal");
 
     let imgNaturalW = 0;
     let imgNaturalH = 0;
@@ -810,6 +921,201 @@
       flipVBtn.classList.toggle("active", state.flipY === -1);
     }
 
+    function openExportModal() {
+      exportModal.classList.add("show");
+    }
+
+    function closeExportModal() {
+      exportModal.classList.remove("show");
+    }
+
+    function getCurrentColorPalette() {
+      if (phoneBody.classList.contains("color-green")) {
+        return { bgStart: "#4b6352", bgMid: "#314437", bgEnd: "#233328", rim: "#6b8573", text: "rgba(255,255,255,0.85)", sub: "rgba(255,255,255,0.65)" };
+      }
+      if (phoneBody.classList.contains("color-purple")) {
+        return { bgStart: "#b8a5c4", bgMid: "#9681a3", bgEnd: "#7a6687", rim: "#d2c2dc", text: "rgba(255,255,255,0.88)", sub: "rgba(255,255,255,0.68)" };
+      }
+      if (phoneBody.classList.contains("color-white")) {
+        return { bgStart: "#f5f6f8", bgMid: "#dfe2e8", bgEnd: "#cfd3db", rim: "#ffffff", text: "rgba(0,0,0,0.78)", sub: "rgba(0,0,0,0.58)" };
+      }
+      return { bgStart: "#2b2f38", bgMid: "#17191f", bgEnd: "#101216", rim: "#4b5262", text: "rgba(255,255,255,0.85)", sub: "rgba(255,255,255,0.65)" };
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.closePath();
+    }
+
+    function drawPhoneOnCanvas(ctx, loadedImg) {
+      const pal = getCurrentColorPalette();
+      const pw = 344;
+      const ph = 730;
+
+      const bodyGrad = ctx.createLinearGradient(0, 0, pw * 0.6, ph);
+      bodyGrad.addColorStop(0, pal.bgStart);
+      bodyGrad.addColorStop(0.6, pal.bgMid);
+      bodyGrad.addColorStop(1, pal.bgEnd);
+
+      ctx.save();
+      roundRectPath(ctx, 0, 0, pw, ph, 52);
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = pal.rim;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      roundRectPath(ctx, -3, 155, 4, 76, 2);
+      ctx.fill();
+      roundRectPath(ctx, -3, 252, 4, 46, 2);
+      ctx.fill();
+
+      const bezelX = 16, bezelY = 16, bezelW = pw - 32, bezelH = 218;
+      roundRectPath(ctx, bezelX, bezelY, bezelW, bezelH, 38);
+      ctx.fillStyle = "#0a0b0d";
+      ctx.fill();
+
+      const scrX = bezelX + 6, scrY = bezelY + 6, scrW = bezelW - 12, scrH = bezelH - 12;
+      ctx.save();
+      roundRectPath(ctx, scrX, scrY, scrW, scrH, 32);
+      ctx.clip();
+
+      ctx.fillStyle = "#050608";
+      ctx.fillRect(scrX, scrY, scrW, scrH);
+
+      if (loadedImg && state.imgSrc) {
+        ctx.save();
+        ctx.translate(scrX + scrW / 2 + state.imgX, scrY + scrH / 2 + state.imgY);
+        ctx.rotate((state.imgRot * Math.PI) / 180);
+        ctx.scale(state.imgScale * state.flipX, state.imgScale * state.flipY);
+        ctx.drawImage(loadedImg, -loadedImg.naturalWidth / 2, -loadedImg.naturalHeight / 2);
+        ctx.restore();
+      }
+
+      const lensCenters = [scrY + scrH / 2 - 48, scrY + scrH / 2 + 48];
+      lensCenters.forEach((cy) => {
+        const cx = scrX + 16 + 41;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 41, 0, Math.PI * 2);
+        ctx.fillStyle = "#090a0d";
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = "#16181d";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+        ctx.fillStyle = "#050608";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(110, 168, 255, 0.45)";
+        ctx.fill();
+        ctx.restore();
+      });
+
+      const gloss = ctx.createLinearGradient(scrX, scrY, scrX + scrW, scrY + scrH);
+      gloss.addColorStop(0, "rgba(255,255,255,0.14)");
+      gloss.addColorStop(0.4, "rgba(255,255,255,0.02)");
+      gloss.addColorStop(0.7, "rgba(255,255,255,0)");
+      ctx.fillStyle = gloss;
+      ctx.fillRect(scrX, scrY, scrW, scrH);
+      ctx.restore();
+
+      const underY = bezelY + bezelH + 14;
+      roundRectPath(ctx, 40, underY, 42, 13, 6.5);
+      ctx.fillStyle = "#0d0f12";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(101.5, underY + 6.5, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff8dc";
+      ctx.fill();
+
+      ctx.fillStyle = pal.text;
+      ctx.font = "800 10px sans-serif";
+      ctx.fillText("LEICA", 124, underY + 6);
+      ctx.fillStyle = pal.sub;
+      ctx.font = "500 5.5px sans-serif";
+      ctx.fillText("VARIO-SUMMILUX 1:1.63-2.5/14-120 ASPH.", 124, underY + 13.5);
+
+      ctx.fillStyle = pal.text;
+      ctx.font = "700 17px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("X I A O M I", pw / 2, ph - 72);
+      ctx.restore();
+    }
+
+    function exportImage(mode) {
+      closeExportModal();
+      const dpr = 2;
+      const runExport = (loadedImg) => {
+        const pw = 344, ph = 730;
+        const fullCanvas = document.createElement("canvas");
+        fullCanvas.width = pw * dpr;
+        fullCanvas.height = ph * dpr;
+        const fctx = fullCanvas.getContext("2d");
+        fctx.scale(dpr, dpr);
+        drawPhoneOnCanvas(fctx, loadedImg);
+
+        const rad = (state.phoneRot * Math.PI) / 180;
+        const cos = Math.abs(Math.cos(rad));
+        const sin = Math.abs(Math.sin(rad));
+
+        if (mode === "full") {
+          const outW = Math.ceil(pw * cos + ph * sin) + 32;
+          const outH = Math.ceil(pw * sin + ph * cos) + 32;
+          const outCanvas = document.createElement("canvas");
+          outCanvas.width = outW * dpr;
+          outCanvas.height = outH * dpr;
+          const octx = outCanvas.getContext("2d");
+          octx.scale(dpr, dpr);
+          octx.translate(outW / 2, outH / 2);
+          octx.rotate(rad);
+          octx.drawImage(fullCanvas, -pw / 2, -ph / 2, pw, ph);
+          downloadCanvas(outCanvas, "xiaomi18-full.png");
+        } else {
+          // 上面包括 Leica 區：從機頂到 Leica 標誌下方 (y: 0 ~ 266)
+          const cropX = 0, cropY = 0, cropW = pw, cropH = 266;
+          const outW = Math.ceil(cropW * cos + cropH * sin) + 24;
+          const outH = Math.ceil(cropW * sin + cropH * cos) + 24;
+          const outCanvas = document.createElement("canvas");
+          outCanvas.width = outW * dpr;
+          outCanvas.height = outH * dpr;
+          const octx = outCanvas.getContext("2d");
+          octx.scale(dpr, dpr);
+          octx.translate(outW / 2, outH / 2);
+          octx.rotate(rad);
+          octx.drawImage(
+            fullCanvas,
+            cropX * dpr, cropY * dpr, cropW * dpr, cropH * dpr,
+            -cropW / 2, -cropH / 2, cropW, cropH
+          );
+          downloadCanvas(outCanvas, "xiaomi18-top-leica.png");
+        }
+      };
+
+      if (state.imgSrc) {
+        const img = new Image();
+        img.onload = () => runExport(img);
+        img.src = state.imgSrc;
+      } else {
+        runExport(null);
+      }
+    }
+
+    function downloadCanvas(canvas, filename) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("已匯出圖片");
+    }
+
     function loadImageBlobOrFile(blob) {
       if (!blob || !blob.type || !blob.type.startsWith("image/")) return false;
       const reader = new FileReader();
@@ -943,7 +1249,7 @@
     }
 
     stage.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".hud-side")) return;
+      if (e.target.closest(".hud-side") || e.target.closest("#exportModal")) return;
 
       const clickedImgRot = !!e.target.closest("#imgRotHandle");
       const clickedPhoneRot = !!e.target.closest("#phoneRotHandle");
