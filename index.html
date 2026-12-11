@@ -34,7 +34,6 @@
       overflow: hidden;
     }
 
-    /* 右側單一直行工具列 */
     .hud-side {
       position: fixed;
       right: 10px;
@@ -154,7 +153,6 @@
       cursor: not-allowed;
     }
 
-    /* 匯出選項彈窗 */
     .export-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -233,7 +231,6 @@
       cursor: pointer;
     }
 
-    /* 直行排列的顏色圓點 (30px) */
     .color-dots {
       display: flex;
       flex-direction: column;
@@ -259,7 +256,6 @@
       transform: scale(1.06);
     }
 
-    /* 狀態提示膠囊 */
     .toast-msg {
       position: fixed;
       top: 14px;
@@ -282,7 +278,6 @@
       opacity: 1;
     }
 
-    /* 底部操作提示 */
     .hud-bottom {
       position: fixed;
       bottom: 10px;
@@ -306,7 +301,6 @@
       font-weight: 600;
     }
 
-    /* 整部手機變形容器 */
     .phone-wrapper {
       transform-origin: center center;
       will-change: transform;
@@ -316,7 +310,6 @@
       position: relative;
     }
 
-    /* 手機外圍旋轉符號手柄（左上角：轉圖片；右上角：轉手機） */
     .outside-rot-handle {
       position: absolute;
       top: -16px;
@@ -370,7 +363,6 @@
       cursor: grabbing;
     }
 
-    /* 手機機身本體：預設曜石黑 */
     .phone-body {
       width: 344px;
       height: 730px;
@@ -428,7 +420,6 @@
       border-radius: 3px 0 0 3px;
     }
 
-    /* 一體式整塊橫向滿版妙享背屏 */
     .deco-screen-bezel {
       width: 100%;
       height: 218px;
@@ -638,7 +629,6 @@
   <div class="stage" id="stage">
     <input type="file" id="fileInput" accept="image/*" style="display: none;" />
 
-    <!-- 右側直行工具列 -->
     <div class="hud-side">
       <button class="hud-btn primary" onclick="handlePasteButton()">📋<br>貼上</button>
       <label for="fileInput" class="hud-btn">📁<br>選圖</label>
@@ -694,28 +684,23 @@
 
     <div class="toast-msg" id="toastMsg"></div>
 
-    <!-- 匯出範圍選擇彈窗 -->
     <div class="export-modal-backdrop" id="exportModal" onclick="closeExportModal(event)">
       <div class="export-modal" onclick="event.stopPropagation()">
         <div class="export-modal-title">選擇匯出圖片範圍</div>
         <button class="export-choice-btn" onclick="exportImage('full')">
           📱 整個手機
-          <span>包含完整機身、背屏壁紙、鏡頭與配色</span>
+          <span>完整保留畫面上的機身、鏡頭光影與背屏壁紙</span>
         </button>
         <button class="export-choice-btn" onclick="exportImage('leica')">
           ⬆️ 上面包括 Leica 區
-          <span>包含機頂、妙享背屏與下方閃光燈／Leica 標誌區</span>
+          <span>保留機頂、妙享背屏與下方閃光燈／Leica 標誌區</span>
         </button>
         <button class="export-cancel-btn" onclick="closeExportModal()">取消</button>
       </div>
     </div>
 
-    <!-- 中央手機本體 -->
     <div class="phone-wrapper" id="phoneWrapper">
-      <!-- 手機外圍左上：圖片自由旋轉符號手柄 -->
       <div class="outside-rot-handle img-rot-handle" id="imgRotHandle" title="按住拖曳自由旋轉圖片">⟳<span>圖</span></div>
-
-      <!-- 手機外圍右上：手機自由旋轉符號手柄 -->
       <div class="outside-rot-handle phone-rot-handle" id="phoneRotHandle" title="按住拖曳自由旋轉手機">⟳<span>機</span></div>
 
       <div class="phone-body" id="phoneBody">
@@ -752,7 +737,6 @@
       </div>
     </div>
 
-    <!-- 底部操作說明 -->
     <div class="hud-bottom">
       <b>拖曳</b>移動 ｜ 按住機身外圍 <b>⟳ 符號</b>自由旋轉 ｜ <b>雙指 / 滾輪</b>縮放
     </div>
@@ -929,138 +913,55 @@
       exportModal.classList.remove("show");
     }
 
-    function getCurrentColorPalette() {
-      if (phoneBody.classList.contains("color-green")) {
-        return { bgStart: "#4b6352", bgMid: "#314437", bgEnd: "#233328", rim: "#6b8573", text: "rgba(255,255,255,0.85)", sub: "rgba(255,255,255,0.65)" };
-      }
-      if (phoneBody.classList.contains("color-purple")) {
-        return { bgStart: "#b8a5c4", bgMid: "#9681a3", bgEnd: "#7a6687", rim: "#d2c2dc", text: "rgba(255,255,255,0.88)", sub: "rgba(255,255,255,0.68)" };
-      }
-      if (phoneBody.classList.contains("color-white")) {
-        return { bgStart: "#f5f6f8", bgMid: "#dfe2e8", bgEnd: "#cfd3db", rim: "#ffffff", text: "rgba(0,0,0,0.78)", sub: "rgba(0,0,0,0.58)" };
-      }
-      return { bgStart: "#2b2f38", bgMid: "#17191f", bgEnd: "#101216", rim: "#4b5262", text: "rgba(255,255,255,0.85)", sub: "rgba(255,255,255,0.65)" };
-    }
-
-    function roundRectPath(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      ctx.closePath();
-    }
-
-    function drawPhoneOnCanvas(ctx, loadedImg) {
-      const pal = getCurrentColorPalette();
-      const pw = 344;
-      const ph = 730;
-
-      const bodyGrad = ctx.createLinearGradient(0, 0, pw * 0.6, ph);
-      bodyGrad.addColorStop(0, pal.bgStart);
-      bodyGrad.addColorStop(0.6, pal.bgMid);
-      bodyGrad.addColorStop(1, pal.bgEnd);
-
-      ctx.save();
-      roundRectPath(ctx, 0, 0, pw, ph, 52);
-      ctx.fillStyle = bodyGrad;
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = pal.rim;
-      ctx.stroke();
-
-      ctx.fillStyle = "rgba(255,255,255,0.35)";
-      roundRectPath(ctx, -3, 155, 4, 76, 2);
-      ctx.fill();
-      roundRectPath(ctx, -3, 252, 4, 46, 2);
-      ctx.fill();
-
-      const bezelX = 16, bezelY = 16, bezelW = pw - 32, bezelH = 218;
-      roundRectPath(ctx, bezelX, bezelY, bezelW, bezelH, 38);
-      ctx.fillStyle = "#0a0b0d";
-      ctx.fill();
-
-      const scrX = bezelX + 6, scrY = bezelY + 6, scrW = bezelW - 12, scrH = bezelH - 12;
-      ctx.save();
-      roundRectPath(ctx, scrX, scrY, scrW, scrH, 32);
-      ctx.clip();
-
-      ctx.fillStyle = "#050608";
-      ctx.fillRect(scrX, scrY, scrW, scrH);
-
-      if (loadedImg && state.imgSrc) {
-        ctx.save();
-        ctx.translate(scrX + scrW / 2 + state.imgX, scrY + scrH / 2 + state.imgY);
-        ctx.rotate((state.imgRot * Math.PI) / 180);
-        ctx.scale(state.imgScale * state.flipX, state.imgScale * state.flipY);
-        ctx.drawImage(loadedImg, -loadedImg.naturalWidth / 2, -loadedImg.naturalHeight / 2);
-        ctx.restore();
-      }
-
-      const lensCenters = [scrY + scrH / 2 - 48, scrY + scrH / 2 + 48];
-      lensCenters.forEach((cy) => {
-        const cx = scrX + 16 + 41;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, 41, 0, Math.PI * 2);
-        ctx.fillStyle = "#090a0d";
-        ctx.fill();
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = "#16181d";
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-        ctx.fillStyle = "#050608";
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(110, 168, 255, 0.45)";
-        ctx.fill();
-        ctx.restore();
-      });
-
-      const gloss = ctx.createLinearGradient(scrX, scrY, scrX + scrW, scrY + scrH);
-      gloss.addColorStop(0, "rgba(255,255,255,0.14)");
-      gloss.addColorStop(0.4, "rgba(255,255,255,0.02)");
-      gloss.addColorStop(0.7, "rgba(255,255,255,0)");
-      ctx.fillStyle = gloss;
-      ctx.fillRect(scrX, scrY, scrW, scrH);
-      ctx.restore();
-
-      const underY = bezelY + bezelH + 14;
-      roundRectPath(ctx, 40, underY, 42, 13, 6.5);
-      ctx.fillStyle = "#0d0f12";
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(101.5, underY + 6.5, 7.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#fff8dc";
-      ctx.fill();
-
-      ctx.fillStyle = pal.text;
-      ctx.font = "800 10px sans-serif";
-      ctx.fillText("LEICA", 124, underY + 6);
-      ctx.fillStyle = pal.sub;
-      ctx.font = "500 5.5px sans-serif";
-      ctx.fillText("VARIO-SUMMILUX 1:1.63-2.5/14-120 ASPH.", 124, underY + 13.5);
-
-      ctx.fillStyle = pal.text;
-      ctx.font = "700 17px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("X I A O M I", pw / 2, ph - 72);
-      ctx.restore();
-    }
-
-    function exportImage(mode) {
+    // 直接擷取 DOM 實際 CSS 渲染效果，確保與畫面完全一致
+    async function exportImage(mode) {
       closeExportModal();
-      const dpr = 2;
-      const runExport = (loadedImg) => {
-        const pw = 344, ph = 730;
-        const fullCanvas = document.createElement("canvas");
-        fullCanvas.width = pw * dpr;
-        fullCanvas.height = ph * dpr;
-        const fctx = fullCanvas.getContext("2d");
-        fctx.scale(dpr, dpr);
-        drawPhoneOnCanvas(fctx, loadedImg);
+      showToast("正在產生圖片...");
+
+      try {
+        // 複製一份無旋轉、無縮放的 phoneBody 來擷取原始高畫質機身
+        const clone = phoneBody.cloneNode(true);
+        clone.style.transform = "none";
+        clone.style.margin = "0";
+        clone.style.boxShadow = "none";
+
+        // 收集目前頁面所有 <style> 規則，嵌入 SVG foreignObject 讓 CSS 漸變／陰影完全生效
+        const stylesText = Array.from(document.querySelectorAll("style"))
+          .map((s) => s.textContent)
+          .join("\n");
+
+        const pw = 344;
+        const ph = 730;
+        const xhtml = `
+          <div xmlns="http://www.w3.org/1999/xhtml" style="width:${pw}px;height:${ph}px;position:relative;">
+            <style>${stylesText}</style>
+            ${clone.outerHTML}
+          </div>
+        `;
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}">
+          <foreignObject width="100%" height="100%">${xhtml}</foreignObject>
+        </svg>`;
+
+        const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+
+        const baseImg = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = url;
+        });
+
+        URL.revokeObjectURL(url);
+
+        const dpr = 2;
+        const rawCanvas = document.createElement("canvas");
+        rawCanvas.width = pw * dpr;
+        rawCanvas.height = ph * dpr;
+        const rctx = rawCanvas.getContext("2d");
+        rctx.scale(dpr, dpr);
+        rctx.drawImage(baseImg, 0, 0, pw, ph);
 
         const rad = (state.phoneRot * Math.PI) / 180;
         const cos = Math.abs(Math.cos(rad));
@@ -1076,10 +977,10 @@
           octx.scale(dpr, dpr);
           octx.translate(outW / 2, outH / 2);
           octx.rotate(rad);
-          octx.drawImage(fullCanvas, -pw / 2, -ph / 2, pw, ph);
+          octx.drawImage(rawCanvas, -pw / 2, -ph / 2, pw, ph);
           downloadCanvas(outCanvas, "xiaomi18-full.png");
         } else {
-          // 上面包括 Leica 區：從機頂到 Leica 標誌下方 (y: 0 ~ 266)
+          // 上面包括 Leica 區 (y: 0 ~ 266)
           const cropX = 0, cropY = 0, cropW = pw, cropH = 266;
           const outW = Math.ceil(cropW * cos + cropH * sin) + 24;
           const outH = Math.ceil(cropW * sin + cropH * cos) + 24;
@@ -1091,20 +992,15 @@
           octx.translate(outW / 2, outH / 2);
           octx.rotate(rad);
           octx.drawImage(
-            fullCanvas,
+            rawCanvas,
             cropX * dpr, cropY * dpr, cropW * dpr, cropH * dpr,
             -cropW / 2, -cropH / 2, cropW, cropH
           );
           downloadCanvas(outCanvas, "xiaomi18-top-leica.png");
         }
-      };
-
-      if (state.imgSrc) {
-        const img = new Image();
-        img.onload = () => runExport(img);
-        img.src = state.imgSrc;
-      } else {
-        runExport(null);
+      } catch (err) {
+        // 部分瀏覽器若封鎖 foreignObject 內外部/data 圖片， fallback 直接畫出畫面
+        showToast("瀏覽器限制擷取，請直接截圖");
       }
     }
 
