@@ -224,31 +224,57 @@
       position: relative;
     }
 
-    /* 手機自由旋轉符號手柄 */
-    .phone-rot-handle {
+    /* 手機外圍旋轉符號手柄（左上角：轉圖片；右上角：轉手機） */
+    .outside-rot-handle {
       position: absolute;
-      top: -14px;
-      right: -14px;
-      width: 34px;
-      height: 34px;
+      top: -16px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      background: rgba(24, 28, 36, 0.92);
-      border: 2px solid #9ca3af;
       color: #ffffff;
       font-size: 17px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       cursor: grab;
       z-index: 40;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
       touch-action: none;
+      line-height: 1;
+    }
+
+    .outside-rot-handle span {
+      font-size: 8px;
+      margin-top: 1px;
+      opacity: 0.9;
+    }
+
+    .img-rot-handle {
+      left: -16px;
+      background: rgba(255, 105, 0, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      display: none;
+    }
+
+    .img-rot-handle:hover,
+    .img-rot-handle:active {
+      background: #ff8533;
+      transform: scale(1.08);
+      cursor: grabbing;
+    }
+
+    .phone-rot-handle {
+      right: -16px;
+      background: rgba(24, 28, 36, 0.92);
+      border: 2px solid #9ca3af;
     }
 
     .phone-rot-handle:hover,
     .phone-rot-handle:active {
-      background: #ff6900;
+      background: #4b5563;
       border-color: #ffffff;
+      transform: scale(1.08);
       cursor: grabbing;
     }
 
@@ -341,34 +367,6 @@
       pointer-events: none;
       z-index: 2;
       will-change: transform;
-    }
-
-    /* 背屏圖片自由旋轉符號手柄 */
-    .img-rot-handle {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: rgba(255, 105, 0, 0.9);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      color: #ffffff;
-      font-size: 16px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      z-index: 25;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
-      touch-action: none;
-    }
-
-    .img-rot-handle:hover,
-    .img-rot-handle:active {
-      background: #ff8533;
-      transform: scale(1.08);
-      cursor: grabbing;
     }
 
     .empty-placeholder {
@@ -556,19 +554,16 @@
       <div class="hud-divider"></div>
       <div class="hud-section-label">圖片</div>
 
-      <!-- 圖片放大 / 縮小 -->
       <div class="hud-pair">
         <button class="hud-btn" onclick="zoomImageStep(1.15)" title="放大圖片">➕<br>大</button>
         <button class="hud-btn" onclick="zoomImageStep(1 / 1.15)" title="縮小圖片">➖<br>細</button>
       </div>
 
-      <!-- 圖片逆時針 / 順時針 90度 -->
       <div class="hud-pair">
         <button class="hud-btn" onclick="rotateImageStep(-90)" title="圖片逆時針 90°">↺<br>90°</button>
         <button class="hud-btn" onclick="rotateImageStep(90)" title="圖片順時針 90°">↻<br>90°</button>
       </div>
 
-      <!-- 左右 / 上下翻轉 -->
       <div class="hud-pair">
         <button class="hud-btn" id="flipHBtn" onclick="flipHorizontal()" title="左右倒轉">↔<br>左</button>
         <button class="hud-btn" id="flipVBtn" onclick="flipVertical()" title="上下倒轉">↕<br>上</button>
@@ -579,7 +574,6 @@
       <div class="hud-divider"></div>
       <div class="hud-section-label">手機</div>
 
-      <!-- 手機逆時針 / 順時針 90度 -->
       <div class="hud-pair">
         <button class="hud-btn" onclick="rotatePhoneStep(-90)" title="手機逆時針 90°">↺<br>90°</button>
         <button class="hud-btn" onclick="rotatePhoneStep(90)" title="手機順時針 90°">↻<br>90°</button>
@@ -608,8 +602,11 @@
 
     <!-- 中央手機本體 -->
     <div class="phone-wrapper" id="phoneWrapper">
-      <!-- 手機自由旋轉符號手柄 -->
-      <div class="phone-rot-handle" id="phoneRotHandle" title="按住拖曳自由旋轉手機">⟳</div>
+      <!-- 手機外圍左上：圖片自由旋轉符號手柄 -->
+      <div class="outside-rot-handle img-rot-handle" id="imgRotHandle" title="按住拖曳自由旋轉圖片">⟳<span>圖</span></div>
+
+      <!-- 手機外圍右上：手機自由旋轉符號手柄 -->
+      <div class="outside-rot-handle phone-rot-handle" id="phoneRotHandle" title="按住拖曳自由旋轉手機">⟳<span>機</span></div>
 
       <div class="phone-body" id="phoneBody">
         <div class="btn-volume"></div>
@@ -618,9 +615,6 @@
         <div class="deco-screen-bezel">
           <div class="rear-screen" id="rearScreen">
             <img id="wallpaperImg" class="wallpaper-img" style="display: none;" alt="背屏壁紙" />
-
-            <!-- 圖片自由旋轉符號手柄 -->
-            <div class="img-rot-handle" id="imgRotHandle" title="按住拖曳自由旋轉圖片">⟳</div>
 
             <div class="empty-placeholder" id="emptyPlaceholder">
               <span>點右邊「<b>貼上</b>」或「<b>選圖</b>」<br>放入壁紙</span>
@@ -650,7 +644,7 @@
 
     <!-- 底部操作說明 -->
     <div class="hud-bottom">
-      <b>拖曳</b>移動 ｜ 按住 <b>⟳ 符號</b>自由旋轉 ｜ <b>雙指 / 滾輪</b>縮放（背屏調壁紙，機身／背景調手機）
+      <b>拖曳</b>移動 ｜ 按住機身外圍 <b>⟳ 符號</b>自由旋轉 ｜ <b>雙指 / 滾輪</b>縮放
     </div>
   </div>
 
@@ -681,14 +675,11 @@
       toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 1600);
     }
 
-    // 預設放大並上移，集中顯示手機上半部妙享背屏區域
     function getDefaultPhoneTransform() {
       const availW = window.innerWidth - 96;
       const availH = window.innerHeight - 40;
-      // 讓 344px 寬的上半部佔據舒適大視野
       const scale = Math.min(1.65, Math.max(0.88, Math.min(availW / 355, availH / 390)));
       const offsetX = window.innerWidth < 600 ? -30 : -24;
-      // 將機身中心向下推，令頂部背屏區域剛好位於視窗中央偏上
       const offsetY = Math.round(215 * scale);
       return { x: offsetX, y: offsetY, scale, rot: 0 };
     }
@@ -954,7 +945,6 @@
     stage.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".hud-side")) return;
 
-      // 優先檢查是否點擊「⟳ 旋轉符號手柄」
       const clickedImgRot = !!e.target.closest("#imgRotHandle");
       const clickedPhoneRot = !!e.target.closest("#phoneRotHandle");
       const insideScreen = !!e.target.closest("#rearScreen");
@@ -994,7 +984,6 @@
       prevDist = m.dist;
       prevAngle = m.angle;
 
-      // 滑鼠右鍵或 Shift+左鍵亦可旋轉
       if (e.pointerType === "mouse" && (e.button === 2 || e.shiftKey)) {
         gestureTarget = (insideScreen && state.imgSrc) ? "img-rot" : "phone-rot";
         const box = (insideScreen && state.imgSrc)
